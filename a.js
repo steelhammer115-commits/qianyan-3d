@@ -82,6 +82,7 @@
       if(t.closest('#go'))return ev('contact_send',{method:'instagram'});
       if(t.closest('[data-cart]'))return ev('view_cart');
       if(t.closest('#lang'))return ev('switch_language');
+      var rs=t.closest('[data-reserve]');if(rs)return ev('preorder_reserve',{item_name:rs.dataset.reserve});
       var l=t.closest('a[href]');if(l){var h=l.href;
         if(/wa\.me/.test(h))return ev('contact_click',{method:'whatsapp'});
         if(/^tel:/.test(h))return ev('contact_click',{method:'phone'});
