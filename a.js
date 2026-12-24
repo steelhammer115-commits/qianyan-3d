@@ -82,7 +82,7 @@
       if(t.closest('#go'))return ev('contact_send',{method:'instagram'});
       if(t.closest('[data-cart]'))return ev('view_cart');
       if(t.closest('#lang'))return ev('switch_language');
-      var rs=t.closest('[data-reserve]');if(rs)return ev('preorder_reserve',{item_name:rs.dataset.reserve});
+      var rs=t.closest('[data-add]');if(rs)return ev('add_to_cart',{item_id:rs.dataset.add,item_name:(rs.closest('article').querySelector('h3')||{}).textContent||'',preorder:true});
       var l=t.closest('a[href]');if(l){var h=l.href;
         if(/wa\.me/.test(h))return ev('contact_click',{method:'whatsapp'});
         if(/^tel:/.test(h))return ev('contact_click',{method:'phone'});
@@ -90,6 +90,7 @@
         if(/youtube\.com|youtu\.be/.test(h))return ev('social_click',{network:'youtube'});
         if(/bambulab/.test(h))return ev('printer_spec_click')}
     },true);
+    document.addEventListener('qy-order',function(e){var d=e.detail||{};ev('order_sent',{method:d.how,item_count:(d.items||[]).length,preorder:(d.items||[]).some(function(x){return x.pre})})});
     var qf=document.getElementById('qf');
     if(qf)qf.addEventListener('submit',function(){var g=function(i){var x=document.getElementById(i);return x?x.value:''};ev('generate_lead',{service:g('qs'),material:g('qm'),printer:g('qp')})},true);
   }
