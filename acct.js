@@ -21,7 +21,7 @@ async function load(){
 const say=s=>{const m=$('dam');if(m)m.textContent=s};
 async function signIn(){
   if(busy)return;busy=true;paint();
-  try{const f=await load();await f.au.signInWithPopup(f.auth,new f.au.GoogleAuthProvider())}
+  try{const f=fb||await load();await f.au.signInWithPopup(f.auth,new f.au.GoogleAuthProvider())}
   catch(e){const c=e&&e.code||'';if(!/popup-closed|cancelled-popup/.test(c)){$('da').open||$('da').showModal();say(/popup-blocked|operation-not-supported/.test(c)?'Your browser blocked the sign-in window. Open this page in Safari or Chrome and try again.':'Sign-in did not work. Please try again.')}}
   busy=false;paint();
 }
@@ -70,10 +70,10 @@ function ui(){
   const d=document.createElement('dialog');d.id='da';d.setAttribute('aria-labelledby','dat');
   d.innerHTML='<div class="dh"><h2 id="dat">Your account</h2><button class="small" type="button" id="dac">Close</button></div><div id="dab"></div><p class="msg" id="dam" role="status"></p>';
   document.body.appendChild(d);$('dac').onclick=()=>d.close();
-  a.onclick=()=>{panel();d.showModal()};
+  a.onclick=()=>{load().catch(()=>{});panel();d.showModal()};
   const f=$('of');
   if(f){const s=document.createElement('div');s.className='sig';s.innerHTML='<span id="acct2n"></span><button type="button" class="small" id="acct2">Sign in with Google</button>';f.prepend(s);$('acct2').onclick=async()=>{await signIn();if(user){if(!$('on').value)$('on').value=user.displayName||'';if(!$('oc').value)$('oc').value=(QY.profile&&QY.profile.contact)||user.email||'';if(!$('or').value&&QY.profile)$('or').value=QY.profile.region||''}}}
-  $('do')&&new MutationObserver(()=>{if($('do').open&&user&&QY.profile){if(!$('oc').value&&QY.profile.contact)$('oc').value=QY.profile.contact;if(!$('or').value)$('or').value=QY.profile.region||''}}).observe($('do'),{attributes:true,attributeFilter:['open']});
+  $('do')&&new MutationObserver(()=>{if($('do').open)load().catch(()=>{});if($('do').open&&user&&QY.profile){if(!$('oc').value&&QY.profile.contact)$('oc').value=QY.profile.contact;if(!$('or').value)$('or').value=QY.profile.region||''}}).observe($('do'),{attributes:true,attributeFilter:['open']});
   paint();
 }
 document.addEventListener('qy-order',e=>{
