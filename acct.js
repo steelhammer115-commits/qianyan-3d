@@ -19,11 +19,24 @@ async function load(){
   return fb;
 }
 const say=s=>{const m=$('dam');if(m)m.textContent=s};
-async function signIn(){
+const CID='516212396000-g4jruemqgf3hfbmd114l93fncjbkagnu.apps.googleusercontent.com',BACK='https://steelhammer115-commits.github.io/qianyan-3d/';
+const ss={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}},del(k){try{sessionStorage.removeItem(k)}catch{}}};
+function signIn(){
   if(busy)return;busy=true;paint();
-  try{const f=fb||await load();await f.au.signInWithPopup(f.auth,new f.au.GoogleAuthProvider())}
-  catch(e){const c=e&&e.code||'';if(!/popup-closed|cancelled-popup/.test(c)){$('da').open||$('da').showModal();say(/popup-blocked|operation-not-supported/.test(c)?'Your browser blocked the sign-in window. Open this page in Safari or Chrome and try again.':'Sign-in did not work. Please try again.')}}
-  busy=false;paint();
+  const n=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  ss.set('qy-nonce',n);ss.set('qy-back',$('do')&&$('do').open?'order':'');
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?client_id='+CID+'&redirect_uri='+encodeURIComponent(BACK)+'&response_type=id_token&scope=openid%20email%20profile&prompt=select_account&nonce='+n+'&state='+n);
+}
+async function back(){
+  const q=new URLSearchParams(window.__qyAuth||'');window.__qyAuth='';
+  const t=q.get('id_token'),n=ss.get('qy-nonce'),where=ss.get('qy-back');ss.del('qy-nonce');ss.del('qy-back');
+  if(!t)return;
+  const fail=m=>{busy=false;paint();panel();$('da').showModal();say(m)};
+  let claim={};try{claim=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch{}
+  if(!n||q.get('state')!==n||claim.nonce!==n)return fail('Sign-in did not work. Please try again.');
+  busy=true;paint();
+  try{const f=await load();await f.au.signInWithCredential(f.auth,f.au.GoogleAuthProvider.credential(t));busy=false;paint();if(where==='order')$('cartBtn').click()}
+  catch(e){fail('Sign-in did not work. Please try again.')}
 }
 const key=c=>c.id+'|'+(c.o||'');
 async function onUser(u){
@@ -70,10 +83,10 @@ function ui(){
   const d=document.createElement('dialog');d.id='da';d.setAttribute('aria-labelledby','dat');
   d.innerHTML='<div class="dh"><h2 id="dat">Your account</h2><button class="small" type="button" id="dac">Close</button></div><div id="dab"></div><p class="msg" id="dam" role="status"></p>';
   document.body.appendChild(d);$('dac').onclick=()=>d.close();
-  a.onclick=()=>{load().catch(()=>{});panel();d.showModal()};
+  a.onclick=()=>{panel();d.showModal()};
   const f=$('of');
-  if(f){const s=document.createElement('div');s.className='sig';s.innerHTML='<span id="acct2n"></span><button type="button" class="small" id="acct2">Sign in with Google</button>';f.prepend(s);$('acct2').onclick=async()=>{await signIn();if(user){if(!$('on').value)$('on').value=user.displayName||'';if(!$('oc').value)$('oc').value=(QY.profile&&QY.profile.contact)||user.email||'';if(!$('or').value&&QY.profile)$('or').value=QY.profile.region||''}}}
-  $('do')&&new MutationObserver(()=>{if($('do').open)load().catch(()=>{});if($('do').open&&user&&QY.profile){if(!$('oc').value&&QY.profile.contact)$('oc').value=QY.profile.contact;if(!$('or').value)$('or').value=QY.profile.region||''}}).observe($('do'),{attributes:true,attributeFilter:['open']});
+  if(f){const s=document.createElement('div');s.className='sig';s.innerHTML='<span id="acct2n"></span><button type="button" class="small" id="acct2">Sign in with Google</button>';f.prepend(s);$('acct2').onclick=signIn}
+  $('do')&&new MutationObserver(()=>{if($('do').open&&user&&QY.profile){if(!$('oc').value&&QY.profile.contact)$('oc').value=QY.profile.contact;if(!$('or').value)$('or').value=QY.profile.region||''}}).observe($('do'),{attributes:true,attributeFilter:['open']});
   paint();
 }
 document.addEventListener('qy-order',e=>{
@@ -81,4 +94,5 @@ document.addEventListener('qy-order',e=>{
   if(user&&fb){fb.fs.addDoc(fb.fs.collection(fb.db,'orders'),{...body,uid:user.uid,email:user.email||'',created:fb.fs.serverTimestamp()}).catch(()=>{});QY.profile={contact:o.contact||'',region:o.region||''};save({contact:String(o.contact||'').slice(0,120),region:String(o.region||'').slice(0,80)})}
   if(HOOK)fetch(HOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,email:user&&user.email||''})}).catch(()=>{});
 });
-if(QY&&$('cartBtn')){ui();if(flag.get())load().catch(()=>{})}
+if(QY&&$('cartBtn')){ui();if(window.__qyAuth)back();else if(flag.get())load().catch(()=>{})}
+addEventListener('pageshow',e=>{if(e.persisted){busy=false;paint()}});
